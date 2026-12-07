@@ -331,7 +331,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}
 </section>
 
 <!-- ===== SCENE: ERROR ===== -->
-<section class="scene bars off" id="s-error"><div style="text-align:center;max-width:620px"><p class="rname" style="color:var(--blood)">NOTHING ANSWERED</p><h2 class="big sm" id="errTitle">No one lives here.</h2><p class="lines" id="errText" style="display:block"></p><p style="margin-top:22px"><button class="enter" id="errBack">TRY ANOTHER DOOR</button></p></div></section>
+<section class="scene bars off" id="s-error"><div style="text-align:center;max-width:620px"><p class="rname" style="color:var(--blood)">NOTHING ANSWERED</p><h2 class="big sm" id="errTitle">No one lives here.</h2><p class="lines" id="errText" style="display:block"></p><p style="margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="enter" id="errRetry">KNOCK AGAIN</button><button class="enter" id="errBack">TRY ANOTHER DOOR</button></p></div></section>
 
 <script>
 {
@@ -412,7 +412,9 @@ function portrait(D,cls=''){
 /* ---------- data ---------- */
 async function load(handle){
  if(SNAP){if(handle.toLowerCase()!==SNAP.user.handle.toLowerCase())throw {kind:'preview'};return SNAP}
- const r=await fetch('/api/dossier?u='+encodeURIComponent(handle));
+ let r=await fetch('/api/dossier?u='+encodeURIComponent(handle));
+ // one more knock before giving up: the free data source sometimes misses real accounts for a moment
+ if(r.status===404||r.status>=500){await new Promise(x=>setTimeout(x,2500));r=await fetch('/api/dossier?u='+encodeURIComponent(handle)+'&r=1')}
  if(r.status===404)throw {kind:'not_found'};
  if(r.status===400)throw {kind:'bad'};
  if(!r.ok)throw {kind:'upstream'};
@@ -570,6 +572,7 @@ $('#copy').onclick=()=>{navigator.clipboard?.writeText(shareURL()).then(()=>toas
 $('#replay').onclick=()=>{$('#stage').innerHTML='';show('s-rooms');droneOn();room(0)};
 const reset=()=>{droneOff();show('s-gate');history.replaceState(null,'',SNAP?location.pathname:'/');setTimeout(()=>$('#handle').focus(),400)};
 $('#again').onclick=reset;$('#errBack').onclick=reset;
+$('#errRetry').onclick=()=>{const h=$('#handle').value.trim().replace(/^@/,'');if(h){audio();droneOn();film(h)}else reset()};
 
 /* ---------- the film ---------- */
 async function card(html){const c=$('#card');c.classList.remove('in');void c.offsetWidth;c.innerHTML=html;c.classList.add('in');SFX.boom();await sleep(2600)}
@@ -629,8 +632,8 @@ async function film(handle){
 }
 function fail(e,handle){
  const k=e?.kind;
- $('#errTitle').textContent=k==='not_found'?'No one lives here.':k==='preview'?'This door is a painting.':'The house will not open.';
- $('#errText').innerHTML=k==='not_found'?`There is no X account called <b>@${esc(handle)}</b>. It may have been deleted, suspended or renamed.`:k==='preview'?`This preview only holds a real recorded walk through <b>@${esc(SNAP.user.handle)}</b>. The live site opens any handle.`:k==='bad'?'That is not a valid X handle.':"X didn't answer just now. Try again in a minute.";
+ $('#errTitle').textContent=k==='not_found'?'Nobody answered the door.':k==='preview'?'This door is a painting.':'The house will not open.';
+ $('#errText').innerHTML=k==='not_found'?`We knocked, but <b>@${esc(handle)}</b> did not answer. Check the spelling and knock again. Sometimes the house just needs a second try.`:k==='preview'?`This preview only holds a real recorded walk through <b>@${esc(SNAP.user.handle)}</b>. The live site opens any handle.`:k==='bad'?'That is not a valid X handle.':"X didn't answer just now. Try again in a minute.";
  show('s-error');droneOff();SFX.thud();
 }
 $('#enterBtn').onclick=()=>{RS=rooms(D);$('#stage').innerHTML='';show('s-rooms');room(0)};

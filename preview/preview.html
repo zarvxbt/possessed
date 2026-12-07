@@ -331,7 +331,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}
 </section>
 
 <!-- ===== SCENE: ERROR ===== -->
-<section class="scene bars off" id="s-error"><div style="text-align:center;max-width:620px"><p class="rname" style="color:var(--blood)">NOTHING ANSWERED</p><h2 class="big sm" id="errTitle">No one lives here.</h2><p class="lines" id="errText" style="display:block"></p><p style="margin-top:22px"><button class="enter" id="errBack">TRY ANOTHER DOOR</button></p></div></section>
+<section class="scene bars off" id="s-error"><div style="text-align:center;max-width:620px"><p class="rname" style="color:var(--blood)">NOTHING ANSWERED</p><h2 class="big sm" id="errTitle">No one lives here.</h2><p class="lines" id="errText" style="display:block"></p><p style="margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="enter" id="errRetry">KNOCK AGAIN</button><button class="enter" id="errBack">TRY ANOTHER DOOR</button></p></div></section>
 
 <script>window.__SNAPSHOT__={"v":1,"generatedAt":"2026-12-07T07:40:59.694Z","source":"fxtwitter","user":{"handle":"X","name":"X","bio":"what's happening?!","location":"everywhere","avatar":"https://pbs.twimg.com/profile_images/1955359038532653056/OSHY3ewP_400x400.jpg","banner":"https://pbs.twimg.com/profile_banners/783214/1690175171/1500x500","followers":60555237,"following":1,"posts":15746,"likesGiven":5966,"media":2493,"joined":"2007-02-20T14:35:54.000Z","verified":"organization","protected":false,"url":"https://x.com/X"},"about":{"basedIn":"United States","locationAccurate":true,"createdFrom":"Web","nameChanges":2,"lastNameChange":"2023-07-26T02:56:42.387Z"},"lifetime":{"ageDays":7229,"postsPerDay":2.18,"followRatio":60555237,"followersPerDay":8376.7,"likesPerPost":0.38,"twitterAgeAtBirthDays":335,"vsElonDays":-833,"nextBirthdayDays":75},"sample":{"n":77,"from":"2026-01-02T20:16:39.000Z","to":"2026-12-04T21:01:29.000Z","spanDays":336,"perDay":0.23,"mix":{"originals":55,"replies":3,"threads":7,"reposts":12,"quotes":12},"times":[1767384999000,1768522945000,1768611146000,1769467989000,1770005247000,1770069354000,1770266396000,1770412185000,1770577378000,1770580539000,1770593264000,1770833464000,1771002083000,1771752133000,1772338140000,1772821404000,1772821404000,1773754231000,1773939698000,1774116732000,1774839188000,1775062212000,1775618545000,1776015508000,1776716401000,1776884789000,1777056370000,1777056371000,1778425385000,1779996822000,1780364080000,1781222669000,1781268374000,1782842576000,1782842576000,1783171083000,1783378278000,1783701818000,1784318659000,1784572853000,1784572854000,1784836959000,1785177109000,1787002324000,1787251005000,1787788955000,1788041106000,1788999837000,1789677367000,1790026027000,1790300762000,1790616881000,1790616891000,1790949264000,1791045368000,1791492687000,1791494011000,1791576673000,1791847521000,1791929803000,1792007591000,1792007788000,1792116606000,1792547315000,1793045238000,1793118280000,1793118280000,1793207681000,1793656673000,1794004288000,1794342553000,1794529797000,1794691526000,1795032814000,1795064444000,1795720727000,1796418089000],"victims":[{"handle":"GWR","times":1},{"handle":"imagine","times":1},{"handle":"petersellis","times":1}],"echoes":[{"handle":"XCreators","times":4},{"handle":"SpaceX","times":2},{"handle":"bot","times":1}],"words":[{"word":"grok","times":5},{"word":"android","times":4},{"word":"ios","times":4},{"word":"live","times":4},{"word":"nfl","times":4}],"top":{"id":"2022355435190390941","text":"first one to like this is my valentine","likes":94660,"reposts":3039,"replies":3722,"views":2623367,"at":"2026-02-13T17:01:23.000Z","url":"https://x.com/X/status/2022355435190390941"},"silence":{"days":21.1,"from":"2026-07-27T18:31:49.000Z","to":"2026-08-17T21:32:04.000Z"},"lastSeen":"2026-12-04T21:01:29.000Z","avgLikes":16031.8,"avgViews":2939210,"streak":{"days":3,"from":"2026-10-12T00:00:00.000Z","to":"2026-10-14T00:00:00.000Z"},"totalViews":null},"possession":{"id":"ghost","title":"The Ghost","line":"It appears. Then it is gone for weeks.","because":"0.23 posts a day across its last 77."},"notes":[]};</script>
 <script>
@@ -413,7 +413,9 @@ function portrait(D,cls=''){
 /* ---------- data ---------- */
 async function load(handle){
  if(SNAP){if(handle.toLowerCase()!==SNAP.user.handle.toLowerCase())throw {kind:'preview'};return SNAP}
- const r=await fetch('/api/dossier?u='+encodeURIComponent(handle));
+ let r=await fetch('/api/dossier?u='+encodeURIComponent(handle));
+ // one more knock before giving up: the free data source sometimes misses real accounts for a moment
+ if(r.status===404||r.status>=500){await new Promise(x=>setTimeout(x,2500));r=await fetch('/api/dossier?u='+encodeURIComponent(handle)+'&r=1')}
  if(r.status===404)throw {kind:'not_found'};
  if(r.status===400)throw {kind:'bad'};
  if(!r.ok)throw {kind:'upstream'};
@@ -571,6 +573,7 @@ $('#copy').onclick=()=>{navigator.clipboard?.writeText(shareURL()).then(()=>toas
 $('#replay').onclick=()=>{$('#stage').innerHTML='';show('s-rooms');droneOn();room(0)};
 const reset=()=>{droneOff();show('s-gate');history.replaceState(null,'',SNAP?location.pathname:'/');setTimeout(()=>$('#handle').focus(),400)};
 $('#again').onclick=reset;$('#errBack').onclick=reset;
+$('#errRetry').onclick=()=>{const h=$('#handle').value.trim().replace(/^@/,'');if(h){audio();droneOn();film(h)}else reset()};
 
 /* ---------- the film ---------- */
 async function card(html){const c=$('#card');c.classList.remove('in');void c.offsetWidth;c.innerHTML=html;c.classList.add('in');SFX.boom();await sleep(2600)}
@@ -630,8 +633,8 @@ async function film(handle){
 }
 function fail(e,handle){
  const k=e?.kind;
- $('#errTitle').textContent=k==='not_found'?'No one lives here.':k==='preview'?'This door is a painting.':'The house will not open.';
- $('#errText').innerHTML=k==='not_found'?`There is no X account called <b>@${esc(handle)}</b>. It may have been deleted, suspended or renamed.`:k==='preview'?`This preview only holds a real recorded walk through <b>@${esc(SNAP.user.handle)}</b>. The live site opens any handle.`:k==='bad'?'That is not a valid X handle.':"X didn't answer just now. Try again in a minute.";
+ $('#errTitle').textContent=k==='not_found'?'Nobody answered the door.':k==='preview'?'This door is a painting.':'The house will not open.';
+ $('#errText').innerHTML=k==='not_found'?`We knocked, but <b>@${esc(handle)}</b> did not answer. Check the spelling and knock again. Sometimes the house just needs a second try.`:k==='preview'?`This preview only holds a real recorded walk through <b>@${esc(SNAP.user.handle)}</b>. The live site opens any handle.`:k==='bad'?'That is not a valid X handle.':"X didn't answer just now. Try again in a minute.";
  show('s-error');droneOff();SFX.thud();
 }
 $('#enterBtn').onclick=()=>{RS=rooms(D);$('#stage').innerHTML='';show('s-rooms');room(0)};

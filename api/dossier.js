@@ -42,7 +42,7 @@ export default async function handler(req, res) {
     }
 
     if (!user) {
-      res.setHeader('Cache-Control', 'public, s-maxage=600');
+      res.setHeader('Cache-Control', 'no-store'); // a 404 from the free API can be a hiccup; never cache it
       res.status(404).send(JSON.stringify({ error: 'not_found' }));
       return;
     }
