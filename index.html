@@ -151,13 +151,13 @@ form{opacity:0;animation:fade .8s .8s forwards}
 .c-av{width:84px;height:84px;flex:none;border-radius:50%;border:3px solid var(--ink);overflow:hidden;background:var(--lilac);display:grid;place-items:center;font:800 40px/1 var(--bold);box-shadow:4px 4px 0 var(--ink)}
 .c-av img{width:100%;height:100%;object-fit:cover}
 .c-h{font:600 13px/1 var(--mono);margin:0 0 6px}
-.c-t{font:800 clamp(30px,4.4vw,40px)/.88 var(--bold);letter-spacing:-.05em;text-transform:uppercase;margin:0}
+.c-t{font:800 clamp(24px,3.4vw,32px)/.9 var(--bold);letter-spacing:-.05em;text-transform:uppercase;margin:0}
 .c-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 .c-grid div{background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:10px 12px}
 .c-grid div:nth-child(2){background:var(--pink)}.c-grid div:nth-child(3){background:var(--sky)}.c-grid div:nth-child(4){background:var(--yellow)}
 .c-grid b{display:block;font:800 clamp(28px,3.6vw,34px)/1 var(--bold);letter-spacing:-.04em}
 .c-grid span{font:600 9px/1.25 var(--mono);letter-spacing:.08em;text-transform:uppercase}
-.c-r{font:italic 400 clamp(19px,2.2vw,22px)/1.15 var(--serif);margin:auto 0 0;padding-top:12px}
+.c-r{font:italic 400 clamp(16px,1.9vw,19px)/1.15 var(--serif);margin:auto 0 0;padding-top:12px}
 .c-f{display:flex;justify-content:space-between;font:600 9px/1 var(--mono);letter-spacing:.06em;margin-top:10px;opacity:.75}
 .fside h2{font:800 clamp(52px,6.4vw,92px)/.86 var(--bold);letter-spacing:-.06em;text-transform:uppercase;margin:0 0 22px}
 .fside h2 em{font:italic 400 1em var(--serif);color:var(--coral);text-transform:none;letter-spacing:-.03em}
@@ -182,6 +182,7 @@ form{opacity:0;animation:fade .8s .8s forwards}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .foot{position:fixed;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;justify-content:center;z-index:15;font:600 12px/1 var(--mono);color:var(--ink2);pointer-events:none}
 .foot a{pointer-events:auto;color:var(--ink);font-weight:600;text-decoration:none;border-bottom:2px solid var(--coral);padding-bottom:1px;margin-left:5px}
+@media (max-width:520px){#card{aspect-ratio:auto;min-height:520px}}
 @media (max-width:640px){.stk{scale:.62}.stk:nth-child(3),.stk:nth-child(4){display:none}.deco{scale:.6;transform-origin:right top}.deco.spin{right:-110px!important}.slide{padding:96px 22px 64px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
@@ -440,7 +441,7 @@ function buildCard(){
  <div class="c-top"><span class="brand">${LOGO}roasted.</span><span>official roast</span></div>
  <div class="c-who"><div class="c-av">${avatar(D)}</div><div><p class="c-h">@${esc(u.handle)}</p><p class="c-t">${esc(T.title)}</p></div></div>
  <div class="c-grid">${st.map(([b,k])=>`<div><b>${esc(b)}</b><span>${esc(k)}</span></div>`).join('')}</div>
- <p class="c-r">“${esc(RS.joke)}”</p>
+ <p class="c-r">“${esc(T.line)}”</p>
  <div class="c-f"><span>${esc(location.host||'roasted')}</span><span>made with ❤️ by zarv</span></div>`;
 }
 const shareURL=()=>SNAP?'':location.origin+'/u/'+encodeURIComponent(D.user.handle);
@@ -470,11 +471,10 @@ async function cardPNG(){
  x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();const src=imgSrc(u.avatar);let drew=false;if(src){const im=new Image();im.crossOrigin='anonymous';im.src=src;await im.decode().catch(()=>{});if(im.naturalWidth){x.drawImage(im,cx-R,cy-R,R*2,R*2);drew=true}}
  if(!drew){x.fillStyle='#121014';x.textAlign='center';x.font=`800 110px ${F}`;x.fillText(initial(D),cx,cy+6)}x.restore();
  x.textAlign='left';x.fillStyle='#121014';x.font='600 30px "Geist Mono"';x.fillText('@'+u.handle,380,270);
- const words=T.title.toUpperCase().split(' ');let fs=96;x.font=`800 ${fs}px ${F}`;while(Math.max(...words.map(w=>x.measureText(w).width))>W-500&&fs>48){fs-=4;x.font=`800 ${fs}px ${F}`}
- let lines=[],curL='';for(const w of words){const t=curL?curL+' '+w:w;if(x.measureText(t).width>W-500&&curL){lines.push(curL);curL=w}else curL=t}lines.push(curL);lines=lines.slice(0,2);lines.forEach((l,i)=>x.fillText(l,380,345+i*fs*.88));
+ const words=T.title.toUpperCase().split(' '),wrap=()=>{let L=[],cu='';for(const w of words){const t=cu?cu+' '+w:w;if(x.measureText(t).width>W-500&&cu){L.push(cu);cu=w}else cu=t}L.push(cu);return L};let fs=96,lines;x.font=`800 ${fs}px ${F}`;while(((lines=wrap()).length>2||Math.max(...lines.map(l=>x.measureText(l).width))>W-500)&&fs>40){fs-=4;x.font=`800 ${fs}px ${F}`}lines.slice(0,2).forEach((l,i)=>x.fillText(l,380,345+i*fs*.9));
  const cols=['#FFFFFF','#FF8AD8','#9FDBFF','#FFDC3D'],gx=110,gy=500,gw=(W-220-24)/2,gh=200;
  st.forEach(([b,k],i)=>{const X=gx+(i%2)*(gw+24),Y=gy+Math.floor(i/2)*(gh+24);x.fillStyle='#121014';rr(X+8,Y+8,gw,gh,28);x.fill();x.fillStyle=cols[i];rr(X,Y,gw,gh,28);x.fill();x.lineWidth=6;x.stroke();x.fillStyle='#121014';let f=84;x.font=`800 ${f}px ${F}`;while(x.measureText(b).width>gw-60&&f>40){f-=4;x.font=`800 ${f}px ${F}`}x.fillText(b,X+30,Y+82);x.font='600 22px "Geist Mono"';x.fillText(k.toUpperCase(),X+30,Y+158,gw-60)});
- x.fillStyle='#121014';x.font='italic 52px "Instrument Serif"';const q='“'+RS.joke+'”';let ww=q.split(' '),L2=[],c2='';for(const w of ww){const t=c2?c2+' '+w:w;if(x.measureText(t).width>W-240&&c2){L2.push(c2);c2=w}else c2=t}L2.push(c2);L2.slice(0,2).forEach((l,i)=>x.fillText(l,110,1012+i*60));
+ x.fillStyle='#121014';x.font='italic 44px "Instrument Serif"';const q='“'+T.line+'”';let ww=q.split(' '),L2=[],c2='';for(const w of ww){const t=c2?c2+' '+w:w;if(x.measureText(t).width>W-240&&c2){L2.push(c2);c2=w}else c2=t}L2.push(c2);L2.slice(0,3).forEach((l,i)=>x.fillText(l,110,990+i*50));
  x.font='600 22px "Geist Mono"';x.fillText((location.host||'roasted')+'/u/'+u.handle,110,1150,W-260);x.fillText('made with ❤️ by zarv',110,1190);
  return new Promise(r=>c.toBlob(r,'image/png'));
 }

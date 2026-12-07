@@ -48,7 +48,8 @@ function round1(x) { return Math.round(x * 10) / 10; }
 // possession rules
 const mk = (n, f) => Array.from({ length: n }, (_, i) => normPost(st({ id: 'p' + i, at: i * H, ...f(i) })));
 assert.equal(buildDossier(user, null, mk(40, () => ({})), {}).possession.id, 'poltergeist', '40 in 39 h');
-assert.equal(buildDossier(user, null, mk(10, (i) => ({ at: i * 2 * D, re: 'x', text: '@x hi' })), {}).possession.id, 'whisperer');
+assert.equal(buildDossier(user, null, mk(10, (i) => ({ at: i * 2 * D, re: 'x' + i, text: '@x' + i + ' hi' })), {}).possession.id, 'whisperer');
+assert.equal(buildDossier(user, null, mk(10, (i) => ({ at: i * 2 * D, re: 'x', text: '@x hi' })), {}).possession.id, 'superfan', 'all replies to one account');
 assert.equal(buildDossier(user, null, mk(10, (i) => ({ at: i * 2 * D, by: 'z', rb: 'ghosty' })), {}).possession.id, 'echo');
 assert.equal(buildDossier(user, null, mk(10, (i) => ({ at: i * 10 * D, likes: 0 })), {}).possession.id, 'ghost');
 assert.equal(buildDossier(user, null, mk(10, (i) => ({ at: i * 2 * D, likes: 1 })), {}).possession.id, 'haunted');
