@@ -79,3 +79,21 @@ assert.equal(out.sample.n, 5);
 assert.equal(out.about.basedIn, 'India');
 const bad = { ...res, h: {} }; await handler({ query: { u: 'no spaces!' } }, bad); assert.equal(bad.code, 400);
 console.log('all checks passed', { possession: d.possession, calls });
+
+// new facts
+{
+  const joinedElon = normUser({ screen_name: 'e', name: 'e', followers: 10, following: 1, statuses: 10, likes: 20, joined: 'Tue Jun 02 20:12:29 +0000 2009' });
+  const de = buildDossier(joinedElon, { basedIn: 'India', locationAccurate: false, createdFrom: 'Web', nameChanges: 16 }, [], {});
+  assert.equal(de.lifetime.vsElonDays, 0);
+  assert.equal(de.lifetime.twitterAgeAtBirthDays, 1168, 'Mar 21 2006 -> Jun 2 2009');
+  assert.equal(de.lifetime.likesPerPost, 2);
+  assert.equal(de.about.locationAccurate, false);
+  assert.equal(de.about.createdFrom, 'Web');
+  assert.ok(de.lifetime.nextBirthdayDays >= 0 && de.lifetime.nextBirthdayDays <= 366);
+  // streak: posts on 3 consecutive UTC days then a gap
+  const sp = [0, 1, 2, 5].map((dd, i) => normPost(st({ id: 's' + i, at: dd * D })));
+  const ds = buildDossier(user, null, sp, {});
+  assert.equal(ds.sample.streak.days, 3);
+  assert.equal(ds.sample.totalViews, 400);
+  console.log('new facts ok');
+}
