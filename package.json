@@ -1,0 +1,16 @@
+{
+  "name": "possessed",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A horror film made from any X account's real public data.",
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "test": "node test/compute.test.js"
+  },
+  "dependencies": {
+    "@vercel/og": "0.8.6"
+  }
+}

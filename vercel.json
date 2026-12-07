@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [{ "source": "/u/:handle", "destination": "/api/page?u=:handle" }],
+  "functions": {
+    "api/dossier.js": { "maxDuration": 60 }
+  }
+}
