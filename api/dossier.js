@@ -14,7 +14,7 @@ export default async function handler(req, res) {
   }
   const useX = process.env.DATA_SOURCE === 'x' && hasOfficial();
   try {
-    let user, about = null, posts = [], timelineError = false, source = 'fxtwitter';
+    let user, about = null, posts = [], timelineError = false, partial = false, source = 'fxtwitter';
 
     if (useX) {
       source = 'x-api';
@@ -27,6 +27,7 @@ export default async function handler(req, res) {
         about = a;
         posts = t.posts;
         timelineError = t.error;
+        partial = !!t.partial;
         // FxTwitter's timeline failed: fall back to the official API if a key is configured.
         if (timelineError && hasOfficial()) {
           try {
@@ -49,7 +50,7 @@ export default async function handler(req, res) {
 
     const dossier = buildDossier(user, about, posts, { source, timelineError });
     // Cache at Vercel's edge: protects the free API and makes repeat visits instant.
-    res.setHeader('Cache-Control', timelineError ? 'public, s-maxage=120' : 'public, s-maxage=3600, stale-while-revalidate=86400');
+    res.setHeader('Cache-Control', timelineError || partial ? 'public, s-maxage=120' : 'public, s-maxage=3600, stale-while-revalidate=86400');
     res.status(200).send(JSON.stringify(dossier));
   } catch (e) {
     res.setHeader('Cache-Control', 'no-store');
