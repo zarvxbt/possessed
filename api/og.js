@@ -5,10 +5,10 @@ export const config = { runtime: 'edge' };
 
 const h = (type, props, ...children) => ({ type, props: { ...props, children: children.length > 1 ? children : children[0] } });
 
-async function cinzel() {
+async function display() {
   try {
     // An old user agent makes Google Fonts serve a TTF, which the renderer can read.
-    const css = await (await fetch('https://fonts.googleapis.com/css2?family=Cinzel:wght@900', { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 6.1) AppleWebKit/534.30 (KHTML, like Gecko) Safari/534.30' } })).text();
+    const css = await (await fetch('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1', { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 6.1) AppleWebKit/534.30 (KHTML, like Gecko) Safari/534.30' } })).text();
     const url = /src: url\((.+?)\) format\('(?:truetype|opentype)'\)/.exec(css)?.[1];
     return url ? await (await fetch(url)).arrayBuffer() : null;
   } catch {
@@ -26,29 +26,29 @@ export default async function handler(req) {
     const r = await fetch(`${origin}/api/dossier?u=${u}`);
     if (r.ok) d = await r.json();
   } catch {}
-  const font = await cinzel();
+  const font = await display();
   const handle = d?.user?.handle || u;
-  const title = d?.possession?.title || 'Something';
+  const title = d?.possession?.title || 'a mystery';
   const avatar = d?.user?.avatar || null;
 
-  const el = h('div', { style: { width: 1200, height: 630, display: 'flex', background: '#070507', color: '#ebe4d3', fontFamily: font ? 'Cinzel' : 'serif' } },
-    h('div', { style: { width: 630, height: 630, display: 'flex', position: 'relative' } },
-      avatar ? h('img', { src: avatar, width: 630, height: 630, style: { objectFit: 'cover' } }) : h('div', { style: { width: 630, height: 630, background: '#2a2024' } }),
-      h('div', { style: { position: 'absolute', inset: 0, display: 'flex', background: 'linear-gradient(90deg, rgba(150,0,20,.55), rgba(7,5,7,.95))' } })
-    ),
-    h('div', { style: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 56px 0 24px' } },
-      h('div', { style: { fontSize: 22, letterSpacing: 8, color: '#8f877b' } }, 'BASED ON A TRUE ACCOUNT'),
-      h('div', { style: { fontSize: 40, marginTop: 28 } }, '@' + handle),
-      h('div', { style: { fontSize: 26, color: '#b9ad97', marginTop: 6 } }, 'is possessed by'),
-      h('div', { style: { fontSize: 64, lineHeight: 1, color: '#fff', marginTop: 14, textShadow: '0 0 30px #e0182d' } }, title),
-      h('div', { style: { fontSize: 22, color: '#e0182d', marginTop: 40, letterSpacing: 4 } }, 'WALK THROUGH THE HOUSE')
+  const F = font ? 'Serif' : 'serif';
+  const el = h('div', { style: { width: 1200, height: 630, display: 'flex', alignItems: 'center', background: '#D7FF3F', color: '#121014', padding: '0 80px', border: '14px solid #121014' } },
+    avatar
+      ? h('img', { src: avatar, width: 340, height: 340, style: { borderRadius: 999, objectFit: 'cover', border: '10px solid #121014', boxShadow: '16px 16px 0 #121014' } })
+      : h('div', { style: { width: 340, height: 340, borderRadius: 999, background: '#B7A2FF', border: '10px solid #121014', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 170, fontWeight: 800 } }, handle[0].toUpperCase()),
+    h('div', { style: { display: 'flex', flexDirection: 'column', marginLeft: 64, flex: 1 } },
+      h('div', { style: { fontSize: 40, fontWeight: 800, display: 'flex', alignItems: 'center' } }, h('div', { style: { width: 34, height: 34, borderRadius: 999, background: '#FF4D2E', border: '4px solid #121014', marginRight: 12, display: 'flex' } }), 'roasted.'),
+      h('div', { style: { fontSize: 66, fontWeight: 800, lineHeight: 1, marginTop: 28, letterSpacing: -2 } }, '@' + handle),
+      h('div', { style: { fontSize: 66, fontWeight: 800, lineHeight: 1, color: '#FF4D2E', letterSpacing: -2 } }, 'GOT ROASTED.'),
+      h('div', { style: { fontSize: 24, marginTop: 30, letterSpacing: 4 } }, 'X PERSONALITY'),
+      h('div', { style: { fontSize: 54, fontFamily: F, fontStyle: 'italic', marginTop: 4 } }, title)
     )
   );
 
   return new ImageResponse(el, {
     width: 1200,
     height: 630,
-    fonts: font ? [{ name: 'Cinzel', data: font, weight: 900, style: 'normal' }] : undefined,
+    fonts: font ? [{ name: 'Serif', data: font, weight: 400, style: 'italic' }] : undefined,
     headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
   });
 }

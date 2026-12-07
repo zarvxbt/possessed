@@ -1,6 +1,6 @@
-# POSSESSED
+# roasted.
 
-A horror film made from any X account's **real** public data. Type a handle, watch the trailer, walk through the haunted house room by room, get diagnosed, and post your movie poster.
+Turn any X account into a dating profile built from its **real** public data: swipe through its prompts, red flags and green flags, get its dating type and a verdict, and share the card.
 
 A ZARV PRODUCTION.
 

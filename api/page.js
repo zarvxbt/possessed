@@ -15,8 +15,8 @@ export default async function handler(req, res) {
   }
   const meta = ok
     ? [
-        `<meta property="og:title" content="@${u} is possessed. Walk through the house.">`,
-        `<meta property="og:description" content="A horror film made from @${u}'s real public X data.">`,
+        `<meta property="og:title" content="@${u} got roasted by their own X account 💀">`,
+        `<meta property="og:description" content="real numbers. zero mercy. get yours.">`,
         `<meta property="og:image" content="${base}/api/og?u=${u}">`,
         `<meta property="og:url" content="${base}/u/${u}">`,
         `<meta name="twitter:card" content="summary_large_image">`,
